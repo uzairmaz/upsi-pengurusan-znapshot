@@ -1,0 +1,30 @@
+name: Nightly snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"   # Runs daily at 2:00 AM Malaysia time
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch page
+        run: node scripts/fetch.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
